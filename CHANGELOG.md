@@ -21,6 +21,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - History screen with tap-to-reload and clear functionality
 - Expo Router file-based navigation
 
+### Changed
+
+- Complete visual overhaul: "Neon Terminal" aesthetic with per-base accent colors (HEX=cyan, DEC=violet, OCT=amber, BIN=green)
+- IBM Plex Mono font across all UI for cohesive programmer aesthetic
+- Buttons: pulse ring ripple on press, staggered diagonal wave entrance animation, neon glow on active operations
+- Display: neon text glow in base accent color, subtle scale pulse on value change, accent wash gradient
+- Base selector: animated sliding pill indicator with spring physics, neon shadow glow
+- History: color-coded entries with base accent left border and glowing result text
+- Darker, moodier gradient background (#06060F)
+- All text uses custom IBM Plex Mono weights (300-700)
+
 ### Fixed
 
 - Calculator layout overflow — buttons now size from available height, display uses compact spacing

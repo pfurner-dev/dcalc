@@ -7,7 +7,7 @@ import {
 } from "react-native";
 import { CalcButton as CalcButtonType, Operation } from "../types/calculator";
 import CalcButton from "./CalcButton";
-import { SPACING } from "../constants/theme";
+import { SPACING, ANIMATION } from "../constants/theme";
 
 interface Props {
   layout: CalcButtonType[][];
@@ -17,6 +17,8 @@ interface Props {
   onClear: () => void;
   onDelete: () => void;
   onNegate: () => void;
+  accentColor: string;
+  activeOperation: Operation | null;
 }
 
 export default function Keypad({
@@ -27,6 +29,8 @@ export default function Keypad({
   onClear,
   onDelete,
   onNegate,
+  accentColor,
+  activeOperation,
 }: Props) {
   const { width } = useWindowDimensions();
   const [containerHeight, setContainerHeight] = useState(0);
@@ -37,9 +41,10 @@ export default function Keypad({
   const vGap = SPACING.sm * (rows - 1);
 
   const maxByWidth = Math.floor((width - hGap) / columns);
-  const maxByHeight = containerHeight > 0
-    ? Math.floor((containerHeight - vGap) / rows)
-    : maxByWidth;
+  const maxByHeight =
+    containerHeight > 0
+      ? Math.floor((containerHeight - vGap) / rows)
+      : maxByWidth;
   const buttonSize = Math.min(maxByWidth, maxByHeight);
 
   const handleLayout = (e: LayoutChangeEvent) => {
@@ -83,26 +88,44 @@ export default function Keypad({
 
   return (
     <View style={styles.container} onLayout={handleLayout}>
-      {buttonSize > 0 && layout.map((row, rowIndex) => (
-        <View key={rowIndex} style={styles.row}>
-          {row.map((button, colIndex) => (
-            <CalcButton
-              key={`${rowIndex}-${colIndex}`}
-              button={button}
-              onPress={() => handlePress(button)}
-              size={buttonSize}
-            />
-          ))}
-        </View>
-      ))}
+      {buttonSize > 0 &&
+        layout.map((row, rowIndex) => (
+          <View key={rowIndex} style={styles.row}>
+            {row.map((button, colIndex) => {
+              // Diagonal wave: delay based on row + col
+              const delay =
+                (rowIndex + colIndex) * ANIMATION.entranceStagger;
+
+              // Check if this button matches the active operation
+              const isActive =
+                activeOperation !== null &&
+                button.value === activeOperation &&
+                !button.disabled;
+
+              return (
+                <CalcButton
+                  key={`${rowIndex}-${colIndex}`}
+                  button={button}
+                  onPress={() => handlePress(button)}
+                  size={buttonSize}
+                  accentColor={accentColor}
+                  entranceDelay={delay}
+                  isActive={isActive}
+                />
+              );
+            })}
+          </View>
+        ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
     gap: SPACING.sm,
     alignItems: "center",
+    justifyContent: "flex-end",
   },
   row: {
     flexDirection: "row",

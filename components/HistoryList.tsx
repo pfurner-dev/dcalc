@@ -8,7 +8,14 @@ import {
 } from "react-native";
 import { HistoryEntry } from "../types/calculator";
 import { getBasePrefix } from "../utils/formatter";
-import { COLORS, FONT_SIZE, RADIUS, SPACING } from "../constants/theme";
+import {
+  COLORS,
+  FONT_SIZE,
+  FONTS,
+  RADIUS,
+  SPACING,
+  BASE_ACCENT,
+} from "../constants/theme";
 
 interface Props {
   history: HistoryEntry[];
@@ -25,7 +32,9 @@ export default function HistoryList({ history, onEntryPress, onClear }: Props) {
   if (history.length === 0) {
     return (
       <View style={styles.empty}>
-        <Text style={styles.emptyText}>No calculations yet</Text>
+        <Text style={[styles.emptyText, { fontFamily: FONTS.regular }]}>
+          No calculations yet
+        </Text>
       </View>
     );
   }
@@ -33,30 +42,58 @@ export default function HistoryList({ history, onEntryPress, onClear }: Props) {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>History</Text>
+        <Text style={[styles.title, { fontFamily: FONTS.bold }]}>HISTORY</Text>
         <Pressable onPress={onClear} style={styles.clearButton}>
-          <Text style={styles.clearText}>Clear</Text>
+          <Text style={[styles.clearText, { fontFamily: FONTS.semiBold }]}>
+            Clear
+          </Text>
         </Pressable>
       </View>
       <FlatList
         data={history}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <Pressable
-            onPress={() => onEntryPress(item)}
-            style={styles.entry}
-          >
-            <View style={styles.entryTop}>
-              <Text style={styles.expression}>{item.expression}</Text>
-              <Text style={styles.baseBadge}>{item.base}</Text>
-            </View>
-            <Text style={styles.result}>
-              = {getBasePrefix(item.base)}
-              {item.result}
-            </Text>
-            <Text style={styles.time}>{formatTime(item.timestamp)}</Text>
-          </Pressable>
-        )}
+        renderItem={({ item }) => {
+          const accent = BASE_ACCENT[item.base];
+          return (
+            <Pressable
+              onPress={() => onEntryPress(item)}
+              style={[styles.entry, { borderLeftColor: accent }]}
+            >
+              <View style={styles.entryTop}>
+                <Text
+                  style={[styles.expression, { fontFamily: FONTS.regular }]}
+                >
+                  {item.expression}
+                </Text>
+                <Text
+                  style={[
+                    styles.baseBadge,
+                    { color: accent, fontFamily: FONTS.bold },
+                  ]}
+                >
+                  {item.base}
+                </Text>
+              </View>
+              <Text
+                style={[
+                  styles.result,
+                  {
+                    fontFamily: FONTS.medium,
+                    color: accent,
+                    textShadowColor: `${accent}40`,
+                    textShadowRadius: 6,
+                  },
+                ]}
+              >
+                = {getBasePrefix(item.base)}
+                {item.result}
+              </Text>
+              <Text style={[styles.time, { fontFamily: FONTS.regular }]}>
+                {formatTime(item.timestamp)}
+              </Text>
+            </Pressable>
+          );
+        }}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         showsVerticalScrollIndicator={false}
       />
@@ -75,9 +112,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   title: {
-    color: COLORS.text.primary,
-    fontSize: FONT_SIZE.xl,
-    fontWeight: "700",
+    color: COLORS.text.muted,
+    fontSize: FONT_SIZE.sm,
+    letterSpacing: 4,
   },
   clearButton: {
     paddingHorizontal: SPACING.md,
@@ -88,14 +125,14 @@ const styles = StyleSheet.create({
     borderColor: COLORS.glass.border,
   },
   clearText: {
-    color: COLORS.accent.orange,
-    fontSize: FONT_SIZE.sm,
-    fontWeight: "600",
+    color: "#FF6B6B",
+    fontSize: FONT_SIZE.xs,
   },
   entry: {
     backgroundColor: COLORS.history.entryBg,
     borderRadius: RADIUS.md,
     padding: SPACING.md,
+    borderLeftWidth: 2,
   },
   entryTop: {
     flexDirection: "row",
@@ -104,13 +141,11 @@ const styles = StyleSheet.create({
   },
   expression: {
     color: COLORS.text.secondary,
-    fontSize: FONT_SIZE.md,
+    fontSize: FONT_SIZE.sm,
     flex: 1,
   },
   baseBadge: {
-    color: COLORS.accent.primary,
     fontSize: FONT_SIZE.xs,
-    fontWeight: "700",
     backgroundColor: COLORS.glass.light,
     paddingHorizontal: SPACING.sm,
     paddingVertical: 2,
@@ -118,9 +153,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   result: {
-    color: COLORS.text.primary,
     fontSize: FONT_SIZE.lg,
-    fontWeight: "600",
     marginTop: SPACING.xs,
   },
   time: {

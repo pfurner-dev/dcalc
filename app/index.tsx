@@ -4,7 +4,13 @@ import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useHistory } from "../hooks/useHistory";
 import Calculator from "../components/Calculator";
-import { COLORS, FONT_SIZE, RADIUS, SPACING } from "../constants/theme";
+import {
+  COLORS,
+  FONT_SIZE,
+  FONTS,
+  RADIUS,
+  SPACING,
+} from "../constants/theme";
 
 export default function CalculatorScreen() {
   const router = useRouter();
@@ -14,15 +20,23 @@ export default function CalculatorScreen() {
     <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
       <View style={styles.container}>
         <View style={styles.header}>
-          <Text style={styles.title}>CALC</Text>
+          <Text style={[styles.title, { fontFamily: FONTS.bold }]}>
+            CALC
+          </Text>
           <Pressable
             onPress={() => router.push("/history")}
             style={styles.historyButton}
           >
-            <Text style={styles.historyButtonText}>History</Text>
+            <Text
+              style={[styles.historyButtonText, { fontFamily: FONTS.medium }]}
+            >
+              History
+            </Text>
             {historyHook.history.length > 0 && (
               <View style={styles.badge}>
-                <Text style={styles.badgeText}>
+                <Text
+                  style={[styles.badgeText, { fontFamily: FONTS.bold }]}
+                >
                   {historyHook.history.length}
                 </Text>
               </View>
@@ -55,18 +69,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.sm,
   },
   title: {
-    color: COLORS.text.primary,
-    fontSize: FONT_SIZE.md,
-    fontWeight: "800",
-    letterSpacing: 4,
-    opacity: 0.4,
+    color: COLORS.text.muted,
+    fontSize: FONT_SIZE.xs,
+    letterSpacing: 6,
   },
   historyButton: {
     flexDirection: "row",
     alignItems: "center",
     gap: SPACING.sm,
     paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.sm,
+    paddingVertical: SPACING.xs,
     backgroundColor: COLORS.glass.light,
     borderRadius: RADIUS.full,
     borderWidth: 1,
@@ -74,21 +86,19 @@ const styles = StyleSheet.create({
   },
   historyButtonText: {
     color: COLORS.text.secondary,
-    fontSize: FONT_SIZE.sm,
-    fontWeight: "500",
+    fontSize: FONT_SIZE.xs,
   },
   badge: {
-    backgroundColor: COLORS.accent.primary,
+    backgroundColor: "rgba(179, 136, 255, 0.3)",
     borderRadius: RADIUS.full,
-    minWidth: 20,
-    height: 20,
+    minWidth: 18,
+    height: 18,
     justifyContent: "center",
     alignItems: "center",
-    paddingHorizontal: 6,
+    paddingHorizontal: 5,
   },
   badgeText: {
-    color: COLORS.text.primary,
-    fontSize: FONT_SIZE.xs,
-    fontWeight: "700",
+    color: "#B388FF",
+    fontSize: 9,
   },
 });

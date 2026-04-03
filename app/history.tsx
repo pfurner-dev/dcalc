@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useHistory } from "../hooks/useHistory";
 import HistoryList from "../components/HistoryList";
-import { COLORS, FONT_SIZE, RADIUS, SPACING } from "../constants/theme";
+import { COLORS, FONT_SIZE, FONTS, RADIUS, SPACING } from "../constants/theme";
 
 export default function HistoryScreen() {
   const router = useRouter();
@@ -19,7 +19,9 @@ export default function HistoryScreen() {
       <View style={styles.container}>
         <View style={styles.header}>
           <Pressable onPress={() => router.back()} style={styles.backButton}>
-            <Text style={styles.backText}>Back</Text>
+            <Text style={[styles.backText, { fontFamily: FONTS.medium }]}>
+              Back
+            </Text>
           </Pressable>
         </View>
         <HistoryList
@@ -56,7 +58,6 @@ const styles = StyleSheet.create({
   },
   backText: {
     color: COLORS.text.secondary,
-    fontSize: FONT_SIZE.sm,
-    fontWeight: "500",
+    fontSize: FONT_SIZE.xs,
   },
 });
