@@ -31,68 +31,100 @@ export default function CalculatorScreen() {
   const { width: screenW, height: screenH } = useWindowDimensions();
 
   const [historyMounted, setHistoryMounted] = useState(false);
-  const progress = useRef(new Animated.Value(0)).current;
+  // Native-driven: transforms + opacity
+  const progressNative = useRef(new Animated.Value(0)).current;
+  // JS-driven: borderRadius, borderWidth, borderColor, backgroundColor
+  const progressJS = useRef(new Animated.Value(0)).current;
+
   const buttonRef = useRef<View>(null);
   const buttonRect = useRef<ButtonRect>({ x: 0, y: 0, w: 0, h: 0 });
+
+  const springBase = { tension: 280, friction: 26 };
 
   const openHistory = useCallback(() => {
     buttonRef.current?.measureInWindow((x, y, w, h) => {
       buttonRect.current = { x, y, w, h };
       setHistoryMounted(true);
-      Animated.spring(progress, {
-        toValue: 1,
-        tension: 280,
-        friction: 24,
-        useNativeDriver: true,
-      }).start();
+      Animated.parallel([
+        Animated.spring(progressNative, {
+          toValue: 1,
+          ...springBase,
+          useNativeDriver: true,
+        }),
+        Animated.spring(progressJS, {
+          toValue: 1,
+          ...springBase,
+          useNativeDriver: false,
+        }),
+      ]).start();
     });
-  }, [progress]);
+  }, [progressNative, progressJS]);
 
   const closeHistory = useCallback(() => {
-    Animated.spring(progress, {
-      toValue: 0,
-      tension: 300,
-      friction: 26,
-      useNativeDriver: true,
-    }).start(({ finished }) => {
+    Animated.parallel([
+      Animated.spring(progressNative, {
+        toValue: 0,
+        tension: 300,
+        friction: 28,
+        useNativeDriver: true,
+      }),
+      Animated.spring(progressJS, {
+        toValue: 0,
+        tension: 300,
+        friction: 28,
+        useNativeDriver: false,
+      }),
+    ]).start(({ finished }) => {
       if (finished) setHistoryMounted(false);
     });
-  }, [progress]);
+  }, [progressNative, progressJS]);
 
-  // Transform interpolations: expand from button center to fullscreen
+  // --- Native-driven interpolations (transforms + opacity) ---
   const btn = buttonRect.current;
   const btnCX = btn.x + btn.w / 2;
   const btnCY = btn.y + btn.h / 2;
   const screenCX = screenW / 2;
   const screenCY = screenH / 2;
 
-  const translateX = progress.interpolate({
+  const translateX = progressNative.interpolate({
     inputRange: [0, 1],
     outputRange: [btnCX - screenCX, 0],
   });
-  const translateY = progress.interpolate({
+  const translateY = progressNative.interpolate({
     inputRange: [0, 1],
     outputRange: [btnCY - screenCY, 0],
   });
-  const scaleX = progress.interpolate({
+  const scaleX = progressNative.interpolate({
     inputRange: [0, 1],
     outputRange: [Math.max(btn.w / screenW, 0.01), 1],
   });
-  const scaleY = progress.interpolate({
+  const scaleY = progressNative.interpolate({
     inputRange: [0, 1],
     outputRange: [Math.max(btn.h / screenH, 0.01), 1],
   });
-
-  // Content fades in during the second half of the animation
-  const contentOpacity = progress.interpolate({
-    inputRange: [0, 0.4, 1],
+  const contentOpacity = progressNative.interpolate({
+    inputRange: [0, 0.5, 1],
     outputRange: [0, 0, 1],
   });
-
-  // Calculator fades out slightly when history is open
-  const calcOpacity = progress.interpolate({
+  const calcOpacity = progressNative.interpolate({
     inputRange: [0, 0.3],
     outputRange: [1, 0.3],
+  });
+
+  // --- JS-driven interpolations (shape properties) ---
+  // borderRadius: pill (999) → 0
+  const borderRadius = progressJS.interpolate({
+    inputRange: [0, 1],
+    outputRange: [RADIUS.full, 0],
+  });
+  // border: visible button outline → invisible
+  const borderWidth = progressJS.interpolate({
+    inputRange: [0, 0.3, 1],
+    outputRange: [1, 0.5, 0],
+  });
+  const borderOpacity = progressJS.interpolate({
+    inputRange: [0, 0.4, 1],
+    outputRange: [1, 0.3, 0],
   });
 
   return (
@@ -133,12 +165,20 @@ export default function CalculatorScreen() {
         </Animated.View>
       </SafeAreaView>
 
-      {/* History overlay — expands from button */}
+      {/* History overlay — morphs from button pill to fullscreen */}
       {historyMounted && (
         <Animated.View
           style={[
             styles.overlay,
             {
+              borderRadius,
+              borderWidth,
+              borderColor: COLORS.glass.border,
+              overflow: "hidden",
+              opacity: borderOpacity.interpolate({
+                inputRange: [0, 1],
+                outputRange: [1, 1],
+              }),
               transform: [
                 { translateX },
                 { translateY },
@@ -148,7 +188,23 @@ export default function CalculatorScreen() {
             },
           ]}
         >
-          <Animated.View style={[styles.overlayInner, { opacity: contentOpacity }]}>
+          {/* Button-matching border glow (visible when collapsed) */}
+          <Animated.View
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                borderRadius,
+                borderWidth,
+                borderColor: COLORS.glass.border,
+                opacity: borderOpacity,
+              },
+            ]}
+            pointerEvents="none"
+          />
+
+          <Animated.View
+            style={[styles.overlayInner, { opacity: contentOpacity }]}
+          >
             <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
               <View style={styles.historyContainer}>
                 <View style={styles.historyHeader}>

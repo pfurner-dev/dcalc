@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - History screen with tap-to-reload and clear functionality
 - Expo Router file-based navigation
 
-- History panel expands from the History button to fill the screen, collapses back on close (spring-animated transform origin)
+- History panel morphs from the History button's pill shape to fullscreen (dual animated values: native-driven transforms + JS-driven borderRadius)
 
 ### Changed
 
