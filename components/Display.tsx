@@ -85,14 +85,12 @@ export default function Display({ currentValue, expression, base }: Props) {
           ]}
         />
 
-        {expression ? (
-          <Text
-            style={[styles.expression, { fontFamily: FONTS.regular }]}
-            numberOfLines={1}
-          >
-            {expression}
-          </Text>
-        ) : null}
+        <Text
+          style={[styles.expression, { fontFamily: FONTS.regular }]}
+          numberOfLines={1}
+        >
+          {expression || " "}
+        </Text>
 
         <Animated.View style={{ transform: [{ scale: valuePulse }] }}>
           <Text
