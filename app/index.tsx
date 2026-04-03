@@ -146,19 +146,17 @@ export default function CalculatorScreen() {
                 >
                   History
                 </Text>
-                <View style={styles.badgeSlot}>
-                  {historyHook.history.length > 0 && (
-                    <View style={styles.badge}>
-                      <Text
-                        style={[styles.badgeText, { fontFamily: FONTS.bold }]}
-                      >
-                        {historyHook.history.length > 9
-                          ? "9+"
-                          : historyHook.history.length}
-                      </Text>
-                    </View>
-                  )}
-                </View>
+                {historyHook.history.length > 0 && (
+                  <View style={styles.badge}>
+                    <Text
+                      style={[styles.badgeText, { fontFamily: FONTS.bold }]}
+                    >
+                      {historyHook.history.length > 9
+                        ? "9+"
+                        : historyHook.history.length}
+                    </Text>
+                  </View>
+                )}
               </Pressable>
             </View>
           </View>
@@ -257,7 +255,6 @@ const styles = StyleSheet.create({
   historyButton: {
     flexDirection: "row",
     alignItems: "center",
-    gap: SPACING.sm,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.xs,
     backgroundColor: COLORS.glass.light,
@@ -269,13 +266,10 @@ const styles = StyleSheet.create({
     color: COLORS.text.secondary,
     fontSize: FONT_SIZE.xs,
   },
-  badgeSlot: {
-    width: 18,
-    height: 18,
-    justifyContent: "center",
-    alignItems: "center",
-  },
   badge: {
+    position: "absolute",
+    top: -6,
+    right: -6,
     backgroundColor: "rgba(179, 136, 255, 0.3)",
     borderRadius: RADIUS.full,
     width: 18,
