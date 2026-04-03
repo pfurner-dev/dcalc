@@ -9,11 +9,11 @@ import BaseSelector from "./BaseSelector";
 import Keypad from "./Keypad";
 
 interface Props {
-  onOpenHistory: () => void;
+  onOpenHistory?: () => void;
   historyHook: ReturnType<typeof useHistory>;
 }
 
-export default function Calculator({ onOpenHistory, historyHook }: Props) {
+export default function Calculator({ historyHook }: Props) {
   const {
     state,
     inputDigit,

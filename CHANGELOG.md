@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - History screen with tap-to-reload and clear functionality
 - Expo Router file-based navigation
 
+- History panel expands from the History button to fill the screen, collapses back on close (spring-animated transform origin)
+
 ### Changed
 
 - Complete visual overhaul: "Neon Terminal" aesthetic with per-base accent colors (HEX=cyan, DEC=violet, OCT=amber, BIN=green)

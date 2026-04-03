@@ -1,9 +1,16 @@
-import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import React, { useCallback, useRef, useState } from "react";
+import {
+  Animated,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useHistory } from "../hooks/useHistory";
 import Calculator from "../components/Calculator";
+import HistoryList from "../components/HistoryList";
 import {
   COLORS,
   FONT_SIZE,
@@ -12,47 +19,171 @@ import {
   SPACING,
 } from "../constants/theme";
 
+interface ButtonRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
 export default function CalculatorScreen() {
-  const router = useRouter();
   const historyHook = useHistory();
+  const { width: screenW, height: screenH } = useWindowDimensions();
+
+  const [historyMounted, setHistoryMounted] = useState(false);
+  const progress = useRef(new Animated.Value(0)).current;
+  const buttonRef = useRef<View>(null);
+  const buttonRect = useRef<ButtonRect>({ x: 0, y: 0, w: 0, h: 0 });
+
+  const openHistory = useCallback(() => {
+    buttonRef.current?.measureInWindow((x, y, w, h) => {
+      buttonRect.current = { x, y, w, h };
+      setHistoryMounted(true);
+      Animated.spring(progress, {
+        toValue: 1,
+        tension: 280,
+        friction: 24,
+        useNativeDriver: true,
+      }).start();
+    });
+  }, [progress]);
+
+  const closeHistory = useCallback(() => {
+    Animated.spring(progress, {
+      toValue: 0,
+      tension: 300,
+      friction: 26,
+      useNativeDriver: true,
+    }).start(({ finished }) => {
+      if (finished) setHistoryMounted(false);
+    });
+  }, [progress]);
+
+  // Transform interpolations: expand from button center to fullscreen
+  const btn = buttonRect.current;
+  const btnCX = btn.x + btn.w / 2;
+  const btnCY = btn.y + btn.h / 2;
+  const screenCX = screenW / 2;
+  const screenCY = screenH / 2;
+
+  const translateX = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [btnCX - screenCX, 0],
+  });
+  const translateY = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [btnCY - screenCY, 0],
+  });
+  const scaleX = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [Math.max(btn.w / screenW, 0.01), 1],
+  });
+  const scaleY = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [Math.max(btn.h / screenH, 0.01), 1],
+  });
+
+  // Content fades in during the second half of the animation
+  const contentOpacity = progress.interpolate({
+    inputRange: [0, 0.4, 1],
+    outputRange: [0, 0, 1],
+  });
+
+  // Calculator fades out slightly when history is open
+  const calcOpacity = progress.interpolate({
+    inputRange: [0, 0.3],
+    outputRange: [1, 0.3],
+  });
 
   return (
-    <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
-      <View style={styles.container}>
-        <View style={styles.header}>
-          <Text style={[styles.title, { fontFamily: FONTS.bold }]}>
-            CALC
-          </Text>
-          <Pressable
-            onPress={() => router.push("/history")}
-            style={styles.historyButton}
-          >
-            <Text
-              style={[styles.historyButtonText, { fontFamily: FONTS.medium }]}
-            >
-              History
+    <View style={styles.root}>
+      <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
+        {/* Calculator layer */}
+        <Animated.View style={[styles.container, { opacity: calcOpacity }]}>
+          <View style={styles.header}>
+            <Text style={[styles.title, { fontFamily: FONTS.bold }]}>
+              CALC
             </Text>
-            {historyHook.history.length > 0 && (
-              <View style={styles.badge}>
+            <View ref={buttonRef} collapsable={false}>
+              <Pressable onPress={openHistory} style={styles.historyButton}>
                 <Text
-                  style={[styles.badgeText, { fontFamily: FONTS.bold }]}
+                  style={[
+                    styles.historyButtonText,
+                    { fontFamily: FONTS.medium },
+                  ]}
                 >
-                  {historyHook.history.length}
+                  History
                 </Text>
+                {historyHook.history.length > 0 && (
+                  <View style={styles.badge}>
+                    <Text
+                      style={[styles.badgeText, { fontFamily: FONTS.bold }]}
+                    >
+                      {historyHook.history.length}
+                    </Text>
+                  </View>
+                )}
+              </Pressable>
+            </View>
+          </View>
+          <Calculator
+            onOpenHistory={openHistory}
+            historyHook={historyHook}
+          />
+        </Animated.View>
+      </SafeAreaView>
+
+      {/* History overlay — expands from button */}
+      {historyMounted && (
+        <Animated.View
+          style={[
+            styles.overlay,
+            {
+              transform: [
+                { translateX },
+                { translateY },
+                { scaleX },
+                { scaleY },
+              ],
+            },
+          ]}
+        >
+          <Animated.View style={[styles.overlayInner, { opacity: contentOpacity }]}>
+            <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
+              <View style={styles.historyContainer}>
+                <View style={styles.historyHeader}>
+                  <Pressable
+                    onPress={closeHistory}
+                    style={styles.closeButton}
+                  >
+                    <Text
+                      style={[
+                        styles.closeText,
+                        { fontFamily: FONTS.medium },
+                      ]}
+                    >
+                      Close
+                    </Text>
+                  </Pressable>
+                </View>
+                <HistoryList
+                  history={historyHook.history}
+                  onEntryPress={closeHistory}
+                  onClear={historyHook.clearHistory}
+                />
               </View>
-            )}
-          </Pressable>
-        </View>
-        <Calculator
-          onOpenHistory={() => router.push("/history")}
-          historyHook={historyHook}
-        />
-      </View>
-    </SafeAreaView>
+            </SafeAreaView>
+          </Animated.View>
+        </Animated.View>
+      )}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
   safe: {
     flex: 1,
   },
@@ -100,5 +231,42 @@ const styles = StyleSheet.create({
   badgeText: {
     color: "#B388FF",
     fontSize: 9,
+  },
+
+  // History overlay
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: COLORS.background.gradientMid,
+    zIndex: 100,
+  },
+  overlayInner: {
+    flex: 1,
+  },
+  historyContainer: {
+    flex: 1,
+    paddingHorizontal: SPACING.lg,
+    paddingBottom: SPACING.md,
+  },
+  historyHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-end",
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.sm,
+  },
+  closeButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.xs,
+    backgroundColor: COLORS.glass.light,
+    borderRadius: RADIUS.full,
+    borderWidth: 1,
+    borderColor: COLORS.glass.border,
+  },
+  closeText: {
+    color: COLORS.text.secondary,
+    fontSize: FONT_SIZE.xs,
   },
 });
