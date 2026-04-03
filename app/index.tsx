@@ -171,14 +171,6 @@ export default function CalculatorScreen() {
           style={[
             styles.overlay,
             {
-              borderRadius,
-              borderWidth,
-              borderColor: COLORS.glass.border,
-              overflow: "hidden",
-              opacity: borderOpacity.interpolate({
-                inputRange: [0, 1],
-                outputRange: [1, 1],
-              }),
               transform: [
                 { translateX },
                 { translateY },
@@ -188,23 +180,20 @@ export default function CalculatorScreen() {
             },
           ]}
         >
-          {/* Button-matching border glow (visible when collapsed) */}
+          {/* JS-driven shape: borderRadius + border morph from pill to rect */}
           <Animated.View
             style={[
-              StyleSheet.absoluteFill,
+              styles.overlayShape,
               {
                 borderRadius,
                 borderWidth,
                 borderColor: COLORS.glass.border,
-                opacity: borderOpacity,
               },
             ]}
-            pointerEvents="none"
-          />
-
-          <Animated.View
-            style={[styles.overlayInner, { opacity: contentOpacity }]}
           >
+            <Animated.View
+              style={[styles.overlayInner, { opacity: contentOpacity }]}
+            >
             <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
               <View style={styles.historyContainer}>
                 <View style={styles.historyHeader}>
@@ -229,6 +218,7 @@ export default function CalculatorScreen() {
                 />
               </View>
             </SafeAreaView>
+            </Animated.View>
           </Animated.View>
         </Animated.View>
       )}
@@ -292,8 +282,12 @@ const styles = StyleSheet.create({
   // History overlay
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: COLORS.background.gradientMid,
     zIndex: 100,
+  },
+  overlayShape: {
+    flex: 1,
+    backgroundColor: COLORS.background.gradientMid,
+    overflow: "hidden",
   },
   overlayInner: {
     flex: 1,
