@@ -37,15 +37,17 @@ export default function Calculator({ onOpenHistory, historyHook }: Props) {
         base={state.base}
       />
       <BaseSelector activeBase={state.base} onBaseChange={setBase} />
-      <Keypad
-        layout={layout}
-        onDigit={inputDigit}
-        onOperation={inputOperation}
-        onEquals={handleEquals}
-        onClear={clear}
-        onDelete={deleteDigit}
-        onNegate={negate}
-      />
+      <View style={styles.keypadWrapper}>
+        <Keypad
+          layout={layout}
+          onDigit={inputDigit}
+          onOperation={inputOperation}
+          onEquals={handleEquals}
+          onClear={clear}
+          onDelete={deleteDigit}
+          onNegate={negate}
+        />
+      </View>
     </View>
   );
 }
@@ -53,7 +55,10 @@ export default function Calculator({ onOpenHistory, historyHook }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    gap: SPACING.sm,
+  },
+  keypadWrapper: {
+    flex: 1,
     justifyContent: "flex-end",
-    gap: SPACING.md,
   },
 });

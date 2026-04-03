@@ -1,5 +1,10 @@
-import React from "react";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import React, { useState } from "react";
+import {
+  LayoutChangeEvent,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { CalcButton as CalcButtonType, Operation } from "../types/calculator";
 import CalcButton from "./CalcButton";
 import { SPACING } from "../constants/theme";
@@ -24,9 +29,22 @@ export default function Keypad({
   onNegate,
 }: Props) {
   const { width } = useWindowDimensions();
+  const [containerHeight, setContainerHeight] = useState(0);
+
   const columns = 4;
-  const totalGap = SPACING.sm * (columns + 1);
-  const buttonSize = Math.floor((width - totalGap) / columns);
+  const rows = layout.length;
+  const hGap = SPACING.sm * (columns + 1);
+  const vGap = SPACING.sm * (rows - 1);
+
+  const maxByWidth = Math.floor((width - hGap) / columns);
+  const maxByHeight = containerHeight > 0
+    ? Math.floor((containerHeight - vGap) / rows)
+    : maxByWidth;
+  const buttonSize = Math.min(maxByWidth, maxByHeight);
+
+  const handleLayout = (e: LayoutChangeEvent) => {
+    setContainerHeight(e.nativeEvent.layout.height);
+  };
 
   const handlePress = (button: CalcButtonType) => {
     if (button.disabled) return;
@@ -64,8 +82,8 @@ export default function Keypad({
   };
 
   return (
-    <View style={styles.container}>
-      {layout.map((row, rowIndex) => (
+    <View style={styles.container} onLayout={handleLayout}>
+      {buttonSize > 0 && layout.map((row, rowIndex) => (
         <View key={rowIndex} style={styles.row}>
           {row.map((button, colIndex) => (
             <CalcButton

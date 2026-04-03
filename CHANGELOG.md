@@ -20,3 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Calculation history persisted with AsyncStorage
 - History screen with tap-to-reload and clear functionality
 - Expo Router file-based navigation
+
+### Fixed
+
+- Calculator layout overflow — buttons now size from available height, display uses compact spacing
