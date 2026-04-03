@@ -1,17 +1,17 @@
 {
   "expo": {
-    "name": "Programmer Calculator",
-    "slug": "calculator",
+    "name": "dcalc",
+    "slug": "dcalc",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
-    "scheme": "calculator",
+    "scheme": "dcalc",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0a0a1a"
+      "backgroundColor": "#06060F"
     },
     "ios": {
       "supportsTablet": true
@@ -19,7 +19,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0a0a1a"
+        "backgroundColor": "#06060F"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false

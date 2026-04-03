@@ -1,4 +1,4 @@
-# Changelog
+# dcalc Changelog
 
 All notable changes to this project will be documented in this file.
 
@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Renamed project to "dcalc" across all configs (package.json, app.json, scheme)
+- Custom app icon: neon violet "d" with glow effect, grid dots, and base labels (HEX/DEC/OCT/BIN)
+- Icon generation script (`scripts/generate-icons.mjs`) producing icon, adaptive-icon, splash-icon, and favicon
 - Expo + React Native project scaffold with TypeScript strict mode
 - Programmer calculator with DEC, HEX, OCT, BIN base modes
 - Arithmetic operations: +, -, *, /, % (integer-only)

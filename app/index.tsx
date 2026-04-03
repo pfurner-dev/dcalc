@@ -134,7 +134,7 @@ export default function CalculatorScreen() {
         <Animated.View style={[styles.container, { opacity: calcOpacity }]}>
           <View style={styles.header}>
             <Text style={[styles.title, { fontFamily: FONTS.bold }]}>
-              CALC
+              DCALC
             </Text>
             <View ref={buttonRef} collapsable={false}>
               <Pressable onPress={openHistory} style={styles.historyButton}>
